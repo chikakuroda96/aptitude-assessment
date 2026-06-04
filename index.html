@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>新卒適性検査</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif; background: #f5f4f0; color: #1a1a1a; min-height: 100vh; }
+  .page { max-width: 640px; margin: 0 auto; padding: 2rem 1rem 4rem; }
+  .step { display: none; }
+  .step.active { display: block; }
+
+  /* header */
+  .logo { display: flex; align-items: center; gap: 10px; margin-bottom: 2rem; }
+  .logo-mark { width: 36px; height: 36px; background: #534AB7; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+  .logo-mark svg { width: 20px; height: 20px; fill: none; stroke: white; stroke-width: 2; }
+  .logo-text { font-size: 15px; font-weight: 600; color: #1a1a1a; }
+  .logo-sub { font-size: 11px; color: #888; margin-top: 1px; }
+
+  h1 { font-size: 22px; font-weight: 700; color: #1a1a1a; margin-bottom: 6px; }
+  .subtitle { font-size: 14px; color: #666; line-height: 1.6; margin-bottom: 1.5rem; }
+
+  /* intro */
+  .trait-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 1.5rem; }
+  .trait-tag { font-size: 11px; text-align: center; padding: 7px 4px; background: white; border-radius: 8px; color: #555; border: 1px solid #e5e3dc; }
+  .flow-card { background: white; border-radius: 12px; border: 1px solid #e5e3dc; padding: 1.25rem; margin-bottom: 1.5rem; }
+  .flow-card .label { font-size: 11px; font-weight: 600; color: #888; letter-spacing: 0.08em; margin-bottom: 10px; }
+  .flow-steps { display: flex; flex-direction: column; gap: 8px; }
+  .flow-step { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; color: #444; line-height: 1.5; }
+  .flow-num { width: 22px; height: 22px; border-radius: 50%; background: #534AB7; color: white; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+
+  /* progress */
+  .progress-wrap { margin-bottom: 1.5rem; }
+  .progress-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .progress-label { font-size: 12px; color: #888; }
+  .progress-pct { font-size: 12px; font-weight: 600; color: #534AB7; }
+  .progress-bar { height: 4px; background: #e5e3dc; border-radius: 2px; }
+  .progress-fill { height: 100%; border-radius: 2px; background: #534AB7; transition: width 0.35s ease; }
+
+  /* question */
+  .q-card { background: white; border-radius: 14px; border: 1px solid #e5e3dc; padding: 1.5rem; margin-bottom: 1rem; }
+  .q-text { font-size: 15px; font-weight: 600; color: #1a1a1a; line-height: 1.7; margin-bottom: 1.25rem; }
+  .options { display: flex; flex-direction: column; gap: 8px; }
+  .opt { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border: 1.5px solid #e5e3dc; border-radius: 10px; cursor: pointer; transition: all 0.15s; background: white; }
+  .opt:hover { border-color: #AFA9EC; background: #FAFAFE; }
+  .opt.selected { border-color: #534AB7; background: #EEEDFE; }
+  .opt-num { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid #d0cee8; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: #999; flex-shrink: 0; margin-top: 1px; transition: all 0.15s; }
+  .opt.selected .opt-num { background: #534AB7; border-color: #534AB7; color: white; }
+  .opt-label { font-size: 14px; color: #333; line-height: 1.55; }
+  .opt.selected .opt-label { color: #3C3489; }
+
+  /* nav */
+  .nav { display: flex; align-items: center; justify-content: space-between; margin-top: 1.5rem; gap: 10px; }
+  .btn { padding: 10px 22px; border-radius: 10px; font-size: 14px; font-weight: 500; cursor: pointer; border: 1.5px solid #d0cee8; background: white; color: #444; transition: all 0.15s; }
+  .btn:hover { background: #f5f4f0; }
+  .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .btn.primary { background: #534AB7; border-color: #534AB7; color: white; flex: 1; }
+  .btn.primary:hover { background: #3C3489; }
+  .btn.wide { width: 100%; padding: 13px; font-size: 15px; }
+  .btn.outline { background: white; border-color: #534AB7; color: #534AB7; }
+  .btn.outline:hover { background: #EEEDFE; }
+
+  /* gakuchika */
+  textarea { width: 100%; height: 150px; padding: 14px; font-size: 14px; line-height: 1.7; font-family: inherit; border: 1.5px solid #e5e3dc; border-radius: 10px; background: white; color: #1a1a1a; resize: vertical; outline: none; transition: border-color 0.15s; }
+  textarea:focus { border-color: #534AB7; }
+  .char-hint { text-align: right; font-size: 12px; color: #999; margin-top: 5px; }
+
+  /* result */
+  .result-header { background: #534AB7; border-radius: 14px; padding: 1.5rem; margin-bottom: 1rem; color: white; }
+  .result-header h2 { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+  .result-header p { font-size: 13px; opacity: 0.8; }
+  .top3-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 1rem; }
+  .top3-card { background: white; border-radius: 12px; border: 1px solid #e5e3dc; padding: 14px 12px; text-align: center; }
+  .top3-medal { font-size: 20px; margin-bottom: 4px; }
+  .top3-name { font-size: 13px; font-weight: 600; color: #3C3489; margin-bottom: 4px; }
+  .top3-score { font-size: 22px; font-weight: 700; color: #534AB7; }
+  .top3-unit { font-size: 11px; color: #999; }
+  .score-list { background: white; border-radius: 14px; border: 1px solid #e5e3dc; padding: 1.25rem; margin-bottom: 1rem; }
+  .score-list .label { font-size: 11px; font-weight: 600; color: #888; letter-spacing: 0.08em; margin-bottom: 14px; }
+  .score-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .score-row:last-child { margin-bottom: 0; }
+  .score-name { width: 80px; font-size: 13px; color: #555; flex-shrink: 0; }
+  .score-bar-wrap { flex: 1; height: 8px; background: #f0ede8; border-radius: 4px; overflow: hidden; }
+  .score-bar { height: 100%; border-radius: 4px; transition: width 0.8s ease; }
+  .score-val { width: 38px; text-align: right; font-size: 13px; font-weight: 600; color: #1a1a1a; flex-shrink: 0; }
+
+  /* claude prompt box */
+  .claude-box { background: #F4F3FD; border: 1.5px solid #AFA9EC; border-radius: 14px; padding: 1.25rem; margin-bottom: 1rem; }
+  .claude-box .label { font-size: 11px; font-weight: 600; color: #534AB7; letter-spacing: 0.08em; margin-bottom: 8px; }
+  .claude-box p { font-size: 13px; color: #444; line-height: 1.7; margin-bottom: 12px; }
+  .prompt-area { background: white; border: 1px solid #d0cee8; border-radius: 8px; padding: 10px 12px; font-size: 12px; color: #555; line-height: 1.6; max-height: 160px; overflow-y: auto; white-space: pre-wrap; word-break: break-word; margin-bottom: 10px; }
+  .copy-done { font-size: 12px; color: #1D9E75; font-weight: 600; display: none; margin-left: 8px; }
+
+  .action-row { display: flex; flex-direction: column; gap: 8px; }
+
+  /* image download hidden canvas target */
+  #card-canvas { display: none; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- STEP 0: イントロ -->
+  <div class="step active" id="step-0">
+    <div class="logo">
+      <div class="logo-mark">
+        <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      </div>
+      <div>
+        <div class="logo-text">新卒適性検査</div>
+        <div class="logo-sub">Aptitude Assessment</div>
+      </div>
+    </div>
+    <h1>自分の強みを<br>見つけよう</h1>
+    <p class="subtitle">大学生活での経験をもとに、10の特性を診断します。全20問、約5〜8分で完了します。</p>
+    <div class="trait-grid">
+      <div class="trait-tag">主体性</div><div class="trait-tag">協調性</div><div class="trait-tag">挑戦意欲</div>
+      <div class="trait-tag">行動力</div><div class="trait-tag">意思伝達力</div><div class="trait-tag">論理的思考力</div>
+      <div class="trait-tag">リーダーシップ</div><div class="trait-tag">持続性</div><div class="trait-tag">決断力</div>
+      <div class="trait-tag">忍耐力</div>
+    </div>
+    <div class="flow-card">
+      <div class="label">FLOW</div>
+      <div class="flow-steps">
+        <div class="flow-step"><div class="flow-num">1</div><span>20問の状況問題に答える</span></div>
+        <div class="flow-step"><div class="flow-num">2</div><span>ガクチカ（学生時代の経験）を入力</span></div>
+        <div class="flow-step"><div class="flow-num">3</div><span>スコアを確認して画像で保存</span></div>
+        <div class="flow-step"><div class="flow-num">4</div><span>Claudeに貼り付けて強みを言語化</span></div>
+      </div>
+    </div>
+    <button class="btn primary wide" onclick="goStep(1)">診断を始める →</button>
+  </div>
+
+  <!-- STEP 1: 質問 -->
+  <div class="step" id="step-1">
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <span class="progress-label" id="progress-label">質問 1 / 20</span>
+        <span class="progress-pct" id="progress-pct">5%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:5%"></div></div>
+    </div>
+    <div id="q-container"></div>
+    <div class="nav">
+      <button class="btn" id="btn-prev" onclick="prevQ()" disabled style="min-width:80px">← 前へ</button>
+      <button class="btn primary" id="btn-next" onclick="nextQ()" disabled>次へ →</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: ガクチカ -->
+  <div class="step" id="step-2">
+    <h1 style="margin-bottom:6px">ガクチカを入力</h1>
+    <p class="subtitle">サークル・アルバイト・勉強など何でもOK。スコアと合わせてClaudeに分析してもらいます。</p>
+    <div class="q-card">
+      <div class="q-text">学生時代に一番頑張ったこと・力を入れたことを書いてください。</div>
+      <textarea id="gakuchika" placeholder="例：居酒屋のアルバイトで3年間働き、2年目からホールリーダーとして新人スタッフのシフト管理や教育を担当しました。最初は…" oninput="updateChar()"></textarea>
+      <div class="char-hint"><span id="char-count">0</span> 文字（30文字以上で次へ進めます）</div>
+    </div>
+    <div class="nav">
+      <button class="btn" onclick="goStep(1)" style="min-width:80px">← 戻る</button>
+      <button class="btn primary" id="btn-to-result" onclick="showResult()" disabled>結果を見る →</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: 結果 -->
+  <div class="step" id="step-3">
+    <div class="result-header">
+      <h2>診断結果</h2>
+      <p id="result-date"></p>
+    </div>
+
+    <div class="top3-grid" id="top3-grid"></div>
+
+    <div class="score-list">
+      <div class="label">全特性スコア</div>
+      <div id="score-rows"></div>
+    </div>
+
+    <div class="claude-box">
+      <div class="label">CLAUDE で強みを言語化する</div>
+      <p>下のテキストをコピーして、<strong>claude.ai</strong> のチャットに貼り付けると、強みの言語化レポートが得られます。</p>
+      <div class="prompt-area" id="prompt-area"></div>
+      <div style="display:flex;align-items:center">
+        <button class="btn outline" onclick="copyPrompt()" style="padding:8px 18px;font-size:13px">テキストをコピー</button>
+        <span class="copy-done" id="copy-done">✓ コピーしました</span>
+      </div>
+    </div>
+
+    <div class="action-row">
+      <button class="btn primary wide" onclick="downloadImage()">📥 結果を画像で保存</button>
+      <button class="btn wide" onclick="resetAll()">もう一度診断する</button>
+    </div>
+  </div>
+
+</div>
+
+<canvas id="card-canvas"></canvas>
+
+<script>
+const QUESTIONS = [
+  { text: "ゼミや授業のグループワークで、まだ誰も進行役を決めていないとき、あなたはどうしますか？", trait: "主体性", opts: ["自分から「じゃあ進めようか」と声をかける","誰かが動き出すのを待ちつつ、必要なら動く","他の人が動き出すのを待ってから参加する","指名されるまで静かにしている"] },
+  { text: "サークルや部活で、メンバー間の意見がぶつかっているとき、あなたはどうしますか？", trait: "協調性", opts: ["双方の言い分をちゃんと聞いて、間に入ってまとめようとする","自分の意見も伝えながら、相手の話もちゃんと聞く","雰囲気が悪くならないよう、多数派の意見に乗る","なるべく関わらないようにする"] },
+  { text: "興味はあるけどまったく経験のない分野のインターンや公募に出会ったとき、どう感じますか？", trait: "挑戦意欲", opts: ["「面白そう！」と思ってとりあえず応募する","少し不安だけど、せっかくなのでやってみる","自信がないので、もう少し準備してから考える","失敗が怖いので見送る"] },
+  { text: "「来週までにレポートを仕上げよう」と思ったとき、あなたの行動パターンは？", trait: "行動力", opts: ["その日のうちにアウトラインを書き始める","まず構成を考えてから、翌日には着手する","締め切り3日前くらいから本格的に始める","締め切り前日にならないと動けないことが多い"] },
+  { text: "グループ発表で自分が担当パートを説明するとき、どんなことを意識しますか？", trait: "意思伝達力", opts: ["聞いている人が理解できているか確認しながら、図や例えを使って話す","要点を整理して、なるべく分かりやすく伝えようとする","準備した内容をそのまま読み上げることが多い","人前で話すのが苦手で、早く終わらせたいと思ってしまう"] },
+  { text: "授業やゼミでデータや資料を読み解くとき、あなたはどんなアプローチをとりますか？", trait: "論理的思考力", opts: ["「なぜこうなるのか」を自分なりに仮説を立てて確認する","重要そうな部分をピックアップして全体を把握する","よく分からないところは先生や友人に聞く","なんとなく雰囲気で理解して進めることが多い"] },
+  { text: "サークルや学内イベントなどで、チームがなんとなくぼんやりしているとき、あなたはどうしますか？", trait: "リーダーシップ", opts: ["「こういう方向でいこう」と提案して場を引っ張る","「どうしたいか」をみんなに問いかけて議論を促す","リーダー役の人をサポートする形で動く","決まったことを着実にこなすことに集中する"] },
+  { text: "部活・サークル・アルバイトなど、長く続けているものについて、どう感じていますか？", trait: "持続性", opts: ["つらいときも目標を思い出してコツコツ続けられる","モチベーションの波はあるけど、なんだかんだ続けられる","途中で他のことに興味が移ることがよくある","長く続けるより新しいことを試す方が好き"] },
+  { text: "友人グループで「どこのお店に行くか」がなかなか決まらないとき、あなたはどうしますか？", trait: "決断力", opts: ["「じゃあここにしよう」と自分から提案して決める","2〜3個の候補を出して、みんなに選んでもらう","誰かが決めてくれるのを待つ","決めるのが苦手で、いつも他の人任せになる"] },
+  { text: "アルバイトや課外活動で、理不尽なことを言われたり、うまくいかない日が続いたりしたとき、どうしていますか？", trait: "忍耐力", opts: ["「仕方ない、どうすれば改善できるか」と前向きに考える","気持ちを整理してから、また取り組む","かなり落ち込むけど、時間が経てば回復する","そういう状況が続くと辞めたくなることが多い"] },
+  { text: "ゼミや授業で「自由テーマで調べてくること」という課題が出たとき、あなたはどう動きますか？", trait: "主体性", opts: ["興味のあるテーマをすぐに決めて、自分なりに深掘りする","まず何が面白そうか考えて、方向を決めてから動く","先生や友人に「何がいいか」相談してから決める","とりあえず検索して、それっぽいものをまとめる"] },
+  { text: "アルバイトやサークルで、自分と全然タイプが違う人と一緒に作業しなければならないとき、どう感じますか？", trait: "協調性", opts: ["その人の良いところを見つけながら、上手く関わろうとする","最初は戸惑うけど、慣れれば普通に話せる","苦手意識はあるが、仕事上は普通に接する","どうしても距離を置きがちになる"] },
+  { text: "就活のESや面接対策、スキルアップなど「やった方がいいこと」に対して、どのくらい前向きに動けていますか？", trait: "挑戦意欲", opts: ["「どうせやるなら本気でやろう」と積極的に取り組んでいる","めんどくさいと思いつつも、やるべきことはやっている","気が向いたときだけやっている","なかなか手がつかずにいることが多い"] },
+  { text: "「〇〇やってみようかな」と思ったとき、あなたはどのくらいの速さで動き始めますか？", trait: "行動力", opts: ["思ったその日か翌日には第一歩を踏み出す","1週間以内にはなんらかのアクションをとる","「そのうちやろう」と思いながら少し時間がかかる","考えているうちに結局やらないことが多い"] },
+  { text: "友人や後輩に勉強や作業のやり方を教えるとき、どんなことを心がけていますか？", trait: "意思伝達力", opts: ["相手のレベルに合わせて、具体例を出しながら説明する","ポイントを絞って、なるべく分かりやすく伝える","自分が理解している通りに話すが、分かりづらいと言われることもある","うまく説明できなくて、もどかしく感じることが多い"] },
+  { text: "グループ課題で「なぜこの結論になったのか」を問われたとき、どう答えますか？", trait: "論理的思考力", opts: ["根拠と理由をステップ順に説明できる","感覚的にはわかるけど、言葉で説明しようとすると少し整理が必要","「なんとなくこれが良さそうだった」と答えてしまうことが多い","論理的に説明するのが苦手で、うまく言語化できないことが多い"] },
+  { text: "グループで仕事を進めていて、誰かがモチベーションを落としているとき、あなたはどう動きますか？", trait: "リーダーシップ", opts: ["声をかけて話を聞き、どうすれば前向きになれるか一緒に考える","元気になれそうな声かけをしてみる","直接関わるより、作業でカバーするようにする","あまり関わらず、自分の作業に集中する"] },
+  { text: "資格取得や語学学習など、すぐに結果が出にくい勉強を続けるとき、どうしていますか？", trait: "持続性", opts: ["毎日少しずつでも継続できるルーティンを作っている","サボる日もあるけど、やめずに続けている","気が向いたときだけやっていて、ムラがある","長続きしないことが多い"] },
+  { text: "就活の企業選びなど、「どちらが正解か分からない」選択を迫られたとき、あなたはどうしますか？", trait: "決断力", opts: ["自分の軸を基準に、ある程度で決断する","信頼できる人に相談してから決める","できる限り情報を集めてから決める","決めるのが怖くて、なかなか踏み切れない"] },
+  { text: "就活の選考でお祈りメール（不採用通知）が続いたとき、あなたはどう立て直しますか？", trait: "忍耐力", opts: ["「何が足りなかったのか」を振り返り、すぐ次に向けて動く","少し落ち込むけど、気持ちを切り替えて続ける","しばらくは意欲が下がるが、周りに話を聞いてもらって回復する","かなりダメージが大きく、立て直すのに時間がかかる"] }
+];
+
+const TRAITS = ["主体性","協調性","挑戦意欲","行動力","意思伝達力","論理的思考力","リーダーシップ","持続性","決断力","忍耐力"];
+const COLORS = {"主体性":"#534AB7","協調性":"#1D9E75","挑戦意欲":"#D85A30","行動力":"#185FA5","意思伝達力":"#D4537E","論理的思考力":"#3B6D11","リーダーシップ":"#7F77DD","持続性":"#0F6E56","決断力":"#BA7517","忍耐力":"#A32D2D"};
+const MEDALS = ["🥇","🥈","🥉"];
+
+let currentQ = 0, answers = new Array(20).fill(null), currentStep = 0, lastScores = null;
+
+function goStep(n) {
+  document.getElementById('step-'+currentStep).classList.remove('active');
+  currentStep = n;
+  document.getElementById('step-'+n).classList.add('active');
+  window.scrollTo(0,0);
+  if (n === 1) renderQ(currentQ);
+}
+
+function renderQ(i) {
+  const q = QUESTIONS[i];
+  const pct = Math.round((i+1)/20*100);
+  document.getElementById('progress-label').textContent = `質問 ${i+1} / 20`;
+  document.getElementById('progress-pct').textContent = pct + '%';
+  document.getElementById('progress-fill').style.width = pct + '%';
+  let html = `<div class="q-card"><div class="q-text">Q${i+1}. ${q.text}</div><div class="options">`;
+  q.opts.forEach((opt, j) => {
+    html += `<div class="opt ${answers[i]===j?'selected':''}" onclick="selectOpt(${j})"><div class="opt-num">${j+1}</div><div class="opt-label">${opt}</div></div>`;
+  });
+  html += `</div></div>`;
+  document.getElementById('q-container').innerHTML = html;
+  document.getElementById('btn-prev').disabled = (i === 0);
+  document.getElementById('btn-next').disabled = (answers[i] === null);
+  document.getElementById('btn-next').textContent = (i === 19) ? '完了 →' : '次へ →';
+}
+
+function selectOpt(j) { answers[currentQ] = j; renderQ(currentQ); }
+function nextQ() {
+  if (answers[currentQ] === null) return;
+  if (currentQ === 19) { goStep(2); return; }
+  currentQ++; renderQ(currentQ);
+}
+function prevQ() { if (currentQ > 0) { currentQ--; renderQ(currentQ); } }
+
+function updateChar() {
+  const v = document.getElementById('gakuchika').value;
+  document.getElementById('char-count').textContent = v.length;
+  document.getElementById('btn-to-result').disabled = (v.trim().length < 30);
+}
+
+function calcScores() {
+  const raw = {};
+  TRAITS.forEach(t => raw[t] = 0);
+  answers.forEach((ans, i) => { if (ans !== null) raw[QUESTIONS[i].trait] += (3 - ans); });
+  const result = {};
+  TRAITS.forEach(t => { result[t] = Math.round((raw[t] / 6) * 100); });
+  return result;
+}
+
+function showResult() {
+  const scores = calcScores();
+  lastScores = scores;
+  const gakuchika = document.getElementById('gakuchika').value.trim();
+  const sorted = Object.entries(scores).sort((a,b) => b[1]-a[1]);
+  const top3 = sorted.slice(0, 3);
+
+  document.getElementById('result-date').textContent = new Date().toLocaleDateString('ja-JP', {year:'numeric',month:'long',day:'numeric'}) + ' 実施';
+
+  // top3
+  let top3html = '';
+  top3.forEach(([name, score], i) => {
+    top3html += `<div class="top3-card"><div class="top3-medal">${MEDALS[i]}</div><div class="top3-name">${name}</div><div><span class="top3-score">${score}</span><span class="top3-unit"> / 100</span></div></div>`;
+  });
+  document.getElementById('top3-grid').innerHTML = top3html;
+
+  // score rows
+  let rowsHtml = '';
+  TRAITS.forEach(t => {
+    rowsHtml += `<div class="score-row"><div class="score-name">${t}</div><div class="score-bar-wrap"><div class="score-bar" style="width:${scores[t]}%;background:${COLORS[t]}"></div></div><div class="score-val">${scores[t]}点</div></div>`;
+  });
+  document.getElementById('score-rows').innerHTML = rowsHtml;
+
+  // Claude prompt
+  const topNames = top3.map(e => e[0]);
+  const scoresStr = TRAITS.map(t => `${t}: ${scores[t]}点`).join('\n');
+  const prompt = `【適性検査の結果が出ました。強みを言語化してください】
+
+■ 適性スコア（100点満点）
+${scoresStr}
+
+■ ガクチカ
+${gakuchika}
+
+以下の構成で、大学3年生向けにですます調で書いてください。
+
+▼ あなたの強みトップ3
+${topNames.map((t,i)=>`${i+1}. ${t}`).join('\n')} について各2〜3文で具体的に言語化してください。スコアとガクチカの両方を根拠にしてください。
+
+▼ 面接・ESでの使い方
+強みを就活でどう表現するか、具体的な言い回し例を含めて2〜3点アドバイスしてください。
+
+▼ これから伸ばせるポイント
+スコアが相対的に低い特性について、前向きなアドバイスを1つ書いてください。
+
+全体400〜550文字程度でまとめてください。`;
+
+  document.getElementById('prompt-area').textContent = prompt;
+  goStep(3);
+}
+
+function copyPrompt() {
+  const text = document.getElementById('prompt-area').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const el = document.getElementById('copy-done');
+    el.style.display = 'inline';
+    setTimeout(() => { el.style.display = 'none'; }, 2500);
+  });
+}
+
+function downloadImage() {
+  if (!lastScores) return;
+  const scores = lastScores;
+  const sorted = Object.entries(scores).sort((a,b) => b[1]-a[1]);
+  const top3 = sorted.slice(0, 3);
+
+  const dpr = 2;
+  // レイアウト計算
+  const W = 600;
+  const PAD = 28;
+  const HEADER_H = 88;
+  const TOP3_H = 90;
+  const SECTION_GAP = 20;
+  const LABEL_H = 24;
+  const ROW_H = 44;
+  const ROW_GAP = 8;
+  const FOOTER_H = 44;
+  const scoreBlockH = LABEL_H + TRAITS.length * (ROW_H + ROW_GAP);
+  const H = PAD + HEADER_H + SECTION_GAP + TOP3_H + SECTION_GAP + scoreBlockH + SECTION_GAP + FOOTER_H + PAD;
+
+  const canvas = document.getElementById('card-canvas');
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+
+  // bg
+  ctx.fillStyle = '#f5f4f0';
+  ctx.fillRect(0, 0, W, H);
+
+  let y = PAD;
+
+  // --- header ---
+  ctx.fillStyle = '#534AB7';
+  roundRect(ctx, PAD, y, W - PAD*2, HEADER_H, 14);
+  ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 20px "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif';
+  ctx.fillText('新卒適性検査  診断結果', PAD+20, y+36);
+  ctx.font = '13px "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif';
+  ctx.fillStyle = 'rgba(255,255,255,0.75)';
+  const d = new Date();
+  ctx.fillText(d.toLocaleDateString('ja-JP',{year:'numeric',month:'long',day:'numeric'}) + '  実施', PAD+20, y+62);
+  y += HEADER_H + SECTION_GAP;
+
+  // --- top3 ---
+  const cardW = Math.floor((W - PAD*2 - 16) / 3);
+  top3.forEach(([name, score], i) => {
+    const bx = PAD + i * (cardW + 8);
+    ctx.fillStyle = '#ffffff';
+    roundRect(ctx, bx, y, cardW, TOP3_H, 12);
+    ctx.fill();
+    // rank number
+    const rankColors = ['#F5C400','#B0B8C1','#CD7F32'];
+    ctx.fillStyle = rankColors[i];
+    ctx.beginPath();
+    ctx.arc(bx+20, y+20, 13, 0, Math.PI*2);
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 13px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(i+1, bx+20, y+25);
+    ctx.textAlign = 'left';
+    // name
+    ctx.fillStyle = '#3C3489';
+    ctx.font = 'bold 14px "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif';
+    ctx.fillText(name, bx+12, y+56);
+    // score
+    ctx.fillStyle = '#534AB7';
+    ctx.font = 'bold 24px sans-serif';
+    ctx.fillText(score+'点', bx+12, y+82);
+  });
+  y += TOP3_H + SECTION_GAP;
+
+  // --- score bars (single column, full width) ---
+  ctx.fillStyle = '#555';
+  ctx.font = 'bold 12px "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif';
+  ctx.fillText('全特性スコア', PAD, y + 16);
+  y += LABEL_H;
+
+  const barAreaW = W - PAD*2;
+
+  TRAITS.forEach((t) => {
+    const score = scores[t];
+    // bg pill (全幅)
+    ctx.fillStyle = '#e8e6e0';
+    roundRect(ctx, PAD, y, barAreaW, ROW_H, 10);
+    ctx.fill();
+    // colored fill: 名前分の最小幅を確保しつつ、スコア表示スペース50px残す
+    const SCORE_W = 50;
+    const NAME_MIN = 110;
+    const filled = Math.min(barAreaW - SCORE_W, Math.max(NAME_MIN, Math.round((score / 100) * (barAreaW - SCORE_W))));
+    ctx.fillStyle = COLORS[t];
+    roundRect(ctx, PAD, y, filled, ROW_H, 10);
+    ctx.fill();
+    // 特性名（バー内・左）
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '14px "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif';
+    ctx.fillText(t, PAD+14, y + ROW_H/2 + 5);
+    // スコア（バー右端の外・グレー領域内に表示）
+    ctx.font = 'bold 14px sans-serif';
+    const scoreText = score + '点';
+    ctx.fillStyle = '#333333';
+    ctx.fillText(scoreText, PAD + filled + 10, y + ROW_H/2 + 5);
+    y += ROW_H + ROW_GAP;
+  });
+
+  y += SECTION_GAP - ROW_GAP;
+
+  // --- footer ---
+  ctx.fillStyle = '#e0ddd6';
+  ctx.fillRect(0, y, W, FOOTER_H);
+  ctx.fillStyle = '#999';
+  ctx.font = '11px sans-serif';
+  ctx.fillText('新卒適性検査  ·  claude.ai で強みを言語化しよう', PAD, y + 27);
+
+  const url = canvas.toDataURL('image/png');
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'aptitude_result.png';
+  a.click();
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x+r, y); ctx.lineTo(x+w-r, y);
+  ctx.quadraticCurveTo(x+w, y, x+w, y+r);
+  ctx.lineTo(x+w, y+h-r);
+  ctx.quadraticCurveTo(x+w, y+h, x+w-r, y+h);
+  ctx.lineTo(x+r, y+h);
+  ctx.quadraticCurveTo(x, y+h, x, y+h-r);
+  ctx.lineTo(x, y+r);
+  ctx.quadraticCurveTo(x, y, x+r, y);
+  ctx.closePath();
+}
+
+function resetAll() {
+  currentQ = 0; answers = new Array(20).fill(null); lastScores = null;
+  document.getElementById('gakuchika').value = '';
+  document.getElementById('char-count').textContent = '0';
+  document.getElementById('btn-to-result').disabled = true;
+  goStep(0);
+}
+</script>
+</body>
+</html>
